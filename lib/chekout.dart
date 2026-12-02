@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'pesanan_model.dart';
+import 'metode_pembayaran.dart';
+import 'qris.dart';
+import 'transfer_bca.dart';
 
 class CheckoutPage extends StatefulWidget {
   final List<CartItem> items;
@@ -18,8 +22,7 @@ class CheckoutPage extends StatefulWidget {
   });
 
   @override
-  State<CheckoutPage> createState() =>
-      _CheckoutPageState();
+  State<CheckoutPage> createState() => _CheckoutPageState();
 }
 
 class _CheckoutPageState extends State<CheckoutPage> {
@@ -30,9 +33,45 @@ class _CheckoutPageState extends State<CheckoutPage> {
   int get subtotal {
     return widget.items.fold(
       0,
-      (sum, item) =>
-          sum + item.product.price * item.quantity,
+      (sum, item) => sum + item.product.price * item.quantity,
     );
+  }
+
+  Future<void> pilihMetode() async {
+    final hasil = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MetodePembayaranPage(
+          total: subtotal,
+        ),
+      ),
+    );
+
+    if (hasil != null) {
+      setState(() {
+        payment = hasil;
+      });
+    }
+  }
+
+  void lanjutPembayaran() {
+    if (widget.items.isEmpty) return;
+
+    if (payment == 'QRIS') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => QrisPage(total: subtotal),
+        ),
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TransferBcaPage(total: subtotal),
+        ),
+      );
+    }
   }
 
   @override
@@ -45,21 +84,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appCream,
-
       bottomNavigationBar: OrderBottomNavigation(
         selectedIndex: widget.selectedNav,
         onTap: widget.onNavigate,
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            18, 18, 18, 20,
-          ),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // TOMBOL KEMBALI
               InkWell(
                 onTap: widget.onBack,
                 child: const Icon(
@@ -71,7 +105,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
               const SizedBox(height: 20),
 
-              // PESANAN
               const Text(
                 'Pesanan Anda',
                 style: TextStyle(
@@ -87,7 +120,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
               const SizedBox(height: 12),
 
-              // CATATAN
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -105,8 +137,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         decoration: const InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText:
-                              'Tambah Catatan: ................',
+                          hintText: 'Tambah Catatan: ................',
                           hintStyle: TextStyle(
                             fontSize: 11,
                             color: Colors.black,
@@ -114,7 +145,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         ),
                       ),
                     ),
-
                     const Icon(
                       Icons.edit,
                       size: 17,
@@ -126,7 +156,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
               const SizedBox(height: 12),
 
-              // METODE PEMBAYARAN
               const Text(
                 'Pilih Metode Pembayaran',
                 style: TextStyle(
@@ -139,13 +168,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
               const SizedBox(height: 7),
 
               InkWell(
-                onTap: () {
-                  setState(() {
-                    payment = payment == 'QRIS'
-                        ? 'Transfer'
-                        : 'QRIS';
-                  });
-                },
+                onTap: pilihMetode,
+                borderRadius: BorderRadius.circular(10),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -164,13 +188,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         color: appBrown,
                         size: 27,
                       ),
-
                       const SizedBox(width: 12),
-
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               payment,
@@ -179,19 +200,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
                             Text(
                               payment == 'QRIS'
                                   ? 'Pindai untuk pembayaran'
                                   : 'Transfer bank',
-                              style: const TextStyle(
-                                fontSize: 10,
-                              ),
+                              style: const TextStyle(fontSize: 10),
                             ),
                           ],
                         ),
                       ),
-
                       const Icon(
                         Icons.chevron_right,
                         color: appBrown,
@@ -203,7 +220,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
               const SizedBox(height: 12),
 
-              // RINGKASAN PEMBAYARAN
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -213,28 +229,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 child: Column(
                   children: [
                     Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Subtotal',
                           style: TextStyle(fontSize: 12),
                         ),
-
                         Text(
                           rupiah(subtotal),
-                          style: const TextStyle(
-                            fontSize: 12,
-                          ),
+                          style: const TextStyle(fontSize: 12),
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 5),
-
                     Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Total',
@@ -243,7 +252,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         Text(
                           rupiah(subtotal),
                           style: const TextStyle(
@@ -260,28 +268,23 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
               const SizedBox(height: 12),
 
-              // TOMBOL PEMBAYARAN
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: widget.items.isEmpty
                       ? null
-                      : widget.onContinuePayment,
+                      : lanjutPembayaran,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: appOrange,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 13,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                   child: const Text(
                     'Lanjut ke Pembayaran',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -292,7 +295,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  // KARTU PESANAN
   Widget orderCard(CartItem item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -311,13 +313,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
               height: 63,
             ),
           ),
-
           const SizedBox(width: 9),
-
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.product.name,
@@ -326,19 +325,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 const SizedBox(height: 5),
-
                 Text(
                   item.product.priceLabel,
-                  style: const TextStyle(
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(fontSize: 11),
                 ),
               ],
             ),
           ),
-
           Text(
             'x${item.quantity}',
             style: const TextStyle(

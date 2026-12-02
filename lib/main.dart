@@ -6,7 +6,7 @@ import 'login.dart';
 import 'beranda.dart';
 import 'cari.dart';
 import 'keranjang.dart';
-
+import 'metode_pembayaran.dart';
 
 void main() {
   runApp(const NasgorApp());
@@ -38,27 +38,17 @@ class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
   @override
-  State<MainNavigation> createState() =>
-      _MainNavigationState();
+  State<MainNavigation> createState() => _MainNavigationState();
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  // STATUS LOGIN
   bool isLoggedIn = false;
-
-  // HALAMAN AKTIF
   String currentPage = 'login';
-
-  // NAVIGASI BAWAH
   int selectedNav = 0;
 
-  // DATA KERANJANG
   final List<CartItem> cartItems = [];
 
-  // ==========================================
   // NAVIGASI HALAMAN
-  // ==========================================
-
   void goToPage(String page) {
     setState(() {
       currentPage = page;
@@ -79,58 +69,48 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  // ==========================================
   // LOGIN
-  // ==========================================
-
   void login(String email, String password) {
-  // Akun untuk testing
-  const emailBenar = 'nasgor@gmail.com';
-  const passwordBenar = '123456';
+    const emailBenar = 'nasgor@gmail.com';
+    const passwordBenar = '123456';
 
-  // Validasi email kosong
-  if (email.isEmpty) {
-    tampilkanPesan('Email harus diisi!');
-    return;
+    if (email.isEmpty) {
+      tampilkanPesan('Email harus diisi!');
+      return;
+    }
+
+    if (!email.toLowerCase().endsWith('@gmail.com')) {
+      tampilkanPesan('Email harus menggunakan @gmail.com!');
+      return;
+    }
+
+    if (password.isEmpty) {
+      tampilkanPesan('Password harus diisi!');
+      return;
+    }
+
+    if (email.toLowerCase() != emailBenar ||
+        password != passwordBenar) {
+      tampilkanPesan('Email atau password salah!');
+      return;
+    }
+
+    setState(() {
+      isLoggedIn = true;
+      currentPage = 'beranda';
+      selectedNav = 0;
+    });
   }
 
-  // Validasi harus menggunakan Gmail
-  if (!email.toLowerCase().endsWith('@gmail.com')) {
-    tampilkanPesan('Email harus menggunakan @gmail.com!');
-    return;
+  void tampilkanPesan(String pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(pesan),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
-
-  // Validasi password kosong
-  if (password.isEmpty) {
-    tampilkanPesan('Password harus diisi!');
-    return;
-  }
-
-  // Validasi email dan password
-  if (email.toLowerCase() != emailBenar ||
-      password != passwordBenar) {
-    tampilkanPesan('Email atau password salah!');
-    return;
-  }
-
-  // Jika email dan password benar
-  setState(() {
-    isLoggedIn = true;
-    currentPage = 'beranda';
-    selectedNav = 0;
-  });
-}
-
-// Fungsi menampilkan pesan error
-void tampilkanPesan(String pesan) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(pesan),
-      backgroundColor: Colors.red,
-      duration: const Duration(seconds: 2),
-    ),
-  );
-}
 
   void register() {
     showDialog(
@@ -140,14 +120,11 @@ void tampilkanPesan(String pesan) {
           backgroundColor: appCream,
           title: const Text('Daftar Akun'),
           content: const Text(
-            'Halaman pendaftaran akun akan dibuat '
-            'selanjutnya.',
+            'Halaman pendaftaran akun akan dibuat selanjutnya.',
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text(
                 'OK',
                 style: TextStyle(color: appBrown),
@@ -167,14 +144,11 @@ void tampilkanPesan(String pesan) {
           backgroundColor: appCream,
           title: const Text('Lupa Sandi?'),
           content: const Text(
-            'Silakan hubungi admin untuk membantu '
-            'mengatur ulang sandi akun.',
+            'Silakan hubungi admin untuk membantu mengatur ulang sandi akun.',
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text(
                 'OK',
                 style: TextStyle(color: appBrown),
@@ -186,10 +160,7 @@ void tampilkanPesan(String pesan) {
     );
   }
 
-  // ==========================================
   // KERANJANG
-  // ==========================================
-
   void addToCart(MenuProduct product) {
     setState(() {
       final index = cartItems.indexWhere(
@@ -200,19 +171,14 @@ void tampilkanPesan(String pesan) {
         cartItems[index].quantity++;
       } else {
         cartItems.add(
-          CartItem(
-            product: product,
-            quantity: 1,
-          ),
+          CartItem(product: product, quantity: 1),
         );
       }
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          '${product.name} ditambahkan ke keranjang',
-        ),
+        content: Text('${product.name} ditambahkan ke keranjang'),
         duration: const Duration(seconds: 1),
         backgroundColor: appBrown,
       ),
@@ -243,10 +209,7 @@ void tampilkanPesan(String pesan) {
     });
   }
 
-  // ==========================================
   // CHECKOUT
-  // ==========================================
-
   void openCheckout() {
     setState(() {
       currentPage = 'checkout';
@@ -260,43 +223,30 @@ void tampilkanPesan(String pesan) {
     });
   }
 
+  // BAGIAN INI MEMBUKA HALAMAN METODE PEMBAYARAN
   void continuePayment() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: appCream,
-          title: const Text(
-            'Pembayaran',
-            style: TextStyle(
-              color: appBrown,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          content: const Text(
-            'Halaman pembayaran akan dilanjutkan '
-            'pada tahap berikutnya.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text(
-                'Kembali',
-                style: TextStyle(color: appBrown),
-              ),
-            ),
-          ],
-        );
-      },
+    if (cartItems.isEmpty) {
+      tampilkanPesan('Keranjang masih kosong!');
+      return;
+    }
+
+    final int totalHarga = cartItems.fold<int>(
+      0,
+      (sum, item) =>
+          sum + (item.product.price * item.quantity),
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MetodePembayaranPage(
+          total: totalHarga,
+        ),
+      ),
     );
   }
 
-  // ==========================================
   // NOTIFIKASI
-  // ==========================================
-
   void notification() {
     showDialog(
       context: context,
@@ -304,14 +254,10 @@ void tampilkanPesan(String pesan) {
         return AlertDialog(
           backgroundColor: appCream,
           title: const Text('Notifikasi'),
-          content: const Text(
-            'Belum ada notifikasi.',
-          ),
+          content: const Text('Belum ada notifikasi.'),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text(
                 'Tutup',
                 style: TextStyle(color: appBrown),
@@ -323,19 +269,14 @@ void tampilkanPesan(String pesan) {
     );
   }
 
-  // ==========================================
-  // AKUN
-  // ==========================================
-
+  // HALAMAN AKUN
   Widget accountPage() {
     return Scaffold(
       backgroundColor: appCream,
-
       bottomNavigationBar: OrderBottomNavigation(
         selectedIndex: selectedNav,
         onTap: navigateBottom,
       ),
-
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -350,9 +291,7 @@ void tampilkanPesan(String pesan) {
                   color: appBrown,
                 ),
               ),
-
               const SizedBox(height: 25),
-
               Center(
                 child: Column(
                   children: [
@@ -365,9 +304,7 @@ void tampilkanPesan(String pesan) {
                         color: appBrown,
                       ),
                     ),
-
                     const SizedBox(height: 12),
-
                     const Text(
                       'Pengguna',
                       style: TextStyle(
@@ -376,7 +313,6 @@ void tampilkanPesan(String pesan) {
                         color: appBrown,
                       ),
                     ),
-
                     const Text(
                       'Pelanggan Nasi Goreng Dua Putra',
                       style: TextStyle(
@@ -387,26 +323,11 @@ void tampilkanPesan(String pesan) {
                   ],
                 ),
               ),
-
               const SizedBox(height: 30),
-
-              accountMenu(
-                Icons.person_outline,
-                'Profil Saya',
-              ),
-
-              accountMenu(
-                Icons.history,
-                'Riwayat Pesanan',
-              ),
-
-              accountMenu(
-                Icons.settings_outlined,
-                'Pengaturan',
-              ),
-
+              accountMenu(Icons.person_outline, 'Profil Saya'),
+              accountMenu(Icons.history, 'Riwayat Pesanan'),
+              accountMenu(Icons.settings_outlined, 'Pengaturan'),
               const Spacer(),
-
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -430,10 +351,7 @@ void tampilkanPesan(String pesan) {
     );
   }
 
-  Widget accountMenu(
-    IconData icon,
-    String title,
-  ) {
+  Widget accountMenu(IconData icon, String title) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -441,10 +359,7 @@ void tampilkanPesan(String pesan) {
         borderRadius: BorderRadius.circular(10),
       ),
       child: ListTile(
-        leading: Icon(
-          icon,
-          color: appBrown,
-        ),
+        leading: Icon(icon, color: appBrown),
         title: Text(
           title,
           style: const TextStyle(
@@ -461,13 +376,9 @@ void tampilkanPesan(String pesan) {
     );
   }
 
-  // ==========================================
   // TAMPILAN UTAMA
-  // ==========================================
-
   @override
   Widget build(BuildContext context) {
-    // BELUM LOGIN
     if (!isLoggedIn) {
       return LoginPage(
         onLogin: login,
@@ -476,7 +387,6 @@ void tampilkanPesan(String pesan) {
       );
     }
 
-    // HALAMAN BERANDA
     if (currentPage == 'beranda') {
       return BerandaPage(
         onAdd: addToCart,
@@ -489,7 +399,6 @@ void tampilkanPesan(String pesan) {
       );
     }
 
-    // HALAMAN CARI
     if (currentPage == 'cari') {
       return CariPage(
         onAdd: addToCart,
@@ -498,7 +407,6 @@ void tampilkanPesan(String pesan) {
       );
     }
 
-    // HALAMAN KERANJANG
     if (currentPage == 'keranjang') {
       return KeranjangPage(
         items: cartItems,
@@ -511,7 +419,6 @@ void tampilkanPesan(String pesan) {
       );
     }
 
-    // HALAMAN CHECKOUT
     if (currentPage == 'checkout') {
       return CheckoutPage(
         items: cartItems,
@@ -522,12 +429,10 @@ void tampilkanPesan(String pesan) {
       );
     }
 
-    // HALAMAN AKUN
     if (currentPage == 'akun') {
       return accountPage();
     }
 
-    // DEFAULT
     return BerandaPage(
       onAdd: addToCart,
       onSearch: () {

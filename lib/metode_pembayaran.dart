@@ -1,7 +1,4 @@
-
 import 'package:flutter/material.dart';
-import 'qris.dart';
-import 'transfer_bca.dart';
 
 class MetodePembayaranPage extends StatefulWidget {
   final int total;
@@ -40,7 +37,6 @@ class _MetodePembayaranPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // HEADER
               Row(
                 children: [
                   IconButton(
@@ -59,7 +55,6 @@ class _MetodePembayaranPageState
 
               const SizedBox(height: 35),
 
-              // QRIS
               pilihanPembayaran(
                 nama: 'QRIS',
                 deskripsi: 'Pindai untuk pembayaran',
@@ -68,7 +63,6 @@ class _MetodePembayaranPageState
 
               const SizedBox(height: 15),
 
-              // BCA
               pilihanPembayaran(
                 nama: 'Transfer BCA',
                 deskripsi: 'Bank / dompet digital',
@@ -90,32 +84,13 @@ class _MetodePembayaranPageState
 
               const SizedBox(height: 20),
 
-              // TOMBOL PILIH
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () {
-                    if (pilihan == 'QRIS') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => QrisPage(
-                            total: widget.total,
-                          ),
-                        ),
-                      );
-                    } else {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              TransferBcaPage(
-                            total: widget.total,
-                          ),
-                        ),
-                      );
-                    }
+                    // Kembalikan metode yang dipilih ke halaman checkout.
+                    Navigator.pop(context, pilihan);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: payBrown,
@@ -139,7 +114,6 @@ class _MetodePembayaranPageState
     );
   }
 
-  // WIDGET PILIHAN METODE
   Widget pilihanPembayaran({
     required String nama,
     required String deskripsi,
@@ -206,9 +180,11 @@ class _MetodePembayaranPageState
               groupValue: pilihan,
               activeColor: payBrown,
               onChanged: (value) {
-                setState(() {
-                  pilihan = value!;
-                });
+                if (value != null) {
+                  setState(() {
+                    pilihan = value;
+                  });
+                }
               },
             ),
           ],

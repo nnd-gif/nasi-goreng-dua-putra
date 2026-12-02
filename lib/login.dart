@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+
 import 'pesanan_model.dart';
+import 'lupa_sandi.dart' as lupa;
 
 class LoginPage extends StatefulWidget {
-  final  Function(String email, String password) onLogin;
+  final Function(String email, String password) onLogin;
   final VoidCallback onRegister;
   final VoidCallback onForgotPassword;
 
   const LoginPage({
-  super.key,
-  required this.onLogin,
-  required this.onRegister,
-  required this.onForgotPassword,
-});
+    super.key,
+    required this.onLogin,
+    required this.onRegister,
+    required this.onForgotPassword,
+  });
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
@@ -37,32 +39,25 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 25,
-              vertical: 20,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // LOGO
                 Image.asset(
-                  'assets/logo.jpeg',
+                  'assets/logo.png',
                   height: 150,
                   width: 180,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.restaurant,
-                      size: 100,
-                      color: appBrown,
-                    );
+                    return Icon(Icons.restaurant, size: 100, color: appBrown);
                   },
                 ),
 
                 const SizedBox(height: 8),
 
                 // NAMA TOKO
-                const Text(
+                Text(
                   'Nasi Goreng Dua Putra',
                   style: TextStyle(
                     fontSize: 22,
@@ -76,10 +71,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const Text(
                   'Lezat. Cepat. Praktis',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: appBrown,
-                  ),
+                  style: TextStyle(fontSize: 12, color: appBrown),
                 ),
 
                 const SizedBox(height: 25),
@@ -99,10 +91,7 @@ class _LoginPageState extends State<LoginPage> {
                   'Nikmati nasi goreng favoritmu\n'
                   'hanya dalam beberapa klik',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: appBrown,
-                  ),
+                  style: TextStyle(fontSize: 12, color: appBrown),
                 ),
 
                 const SizedBox(height: 28),
@@ -112,10 +101,7 @@ class _LoginPageState extends State<LoginPage> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Email',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: appBrown,
-                    ),
+                    style: TextStyle(fontSize: 11, color: appBrown),
                   ),
                 ),
 
@@ -130,10 +116,7 @@ class _LoginPageState extends State<LoginPage> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Sandi',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: appBrown,
-                    ),
+                    style: TextStyle(fontSize: 11, color: appBrown),
                   ),
                 ),
 
@@ -142,20 +125,25 @@ class _LoginPageState extends State<LoginPage> {
                 passwordField(),
 
                 // LUPA PASSWORD
+                // LUPA PASSWORD
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: widget.onForgotPassword,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const lupa.LupaSandiPage(),
+                        ),
+                      );
+                    },
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 30),
+                      minimumSize: const Size(30, 30),
                     ),
                     child: const Text(
                       'Lupa Sandi?',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Colors.black,
-                      ),
+                      style: TextStyle(fontSize: 10, color: Colors.black),
                     ),
                   ),
                 ),
@@ -168,7 +156,10 @@ class _LoginPageState extends State<LoginPage> {
                   height: 43,
                   child: ElevatedButton(
                     onPressed: () {
-                      widget.onLogin(emailController.text, passwordController.text);
+                      widget.onLogin(
+                        emailController.text,
+                        passwordController.text,
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: appOrange,
@@ -198,9 +189,7 @@ class _LoginPageState extends State<LoginPage> {
                     onPressed: widget.onRegister,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: appBrown,
-                      side: const BorderSide(
-                        color: appBrown,
-                      ),
+                      side: const BorderSide(color: appBrown),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
