@@ -45,14 +45,14 @@ const nasgorProducts = <MenuProduct>[
     name: 'Bakmi Goreng',
     priceLabel: 'Rp. 12.000',
     price: 12000,
-    image: 'assets/bakmie.png',
+    image: 'assets/bakmiegoreng.png',
     category: 'Mie',
   ),
   MenuProduct(
     name: 'Bakmi + Telur',
     priceLabel: 'Rp. 16.000',
     price: 16000,
-    image: 'assets/bakmie telur.png',
+    image: 'assets/bakmietelur.png',
     category: 'Spesial',
   ),
   MenuProduct(

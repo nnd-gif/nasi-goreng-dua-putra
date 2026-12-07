@@ -1,12 +1,16 @@
-import 'package:aplikasi_saya/chekout.dart';
+
 import 'package:flutter/material.dart';
 
 import 'pesanan_model.dart';
 import 'login.dart';
 import 'beranda.dart';
 import 'cari.dart';
+import 'detail_menu.dart' as detail;
 import 'keranjang.dart';
-import 'metode_pembayaran.dart';
+import 'chekout.dart';
+import 'akun.dart';
+import 'notifikasi.dart';
+import 'lupa_sandi.dart' as lupa;
 
 void main() {
   runApp(const NasgorApp());
@@ -21,13 +25,12 @@ class NasgorApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Nasi Goreng Dua Putra',
       theme: ThemeData(
-        useMaterial3: false,
-        fontFamily: 'Roboto',
         scaffoldBackgroundColor: appCream,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: appOrange,
-          primary: appOrange,
+          seedColor: appBrown,
         ),
+        useMaterial3: false,
+        fontFamily: 'Roboto',
       ),
       home: const MainNavigation(),
     );
@@ -42,22 +45,53 @@ class MainNavigation extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  bool isLoggedIn = false;
   String currentPage = 'login';
+  String notificationReturnPage = 'beranda';
+
   int selectedNav = 0;
+
+  MenuProduct? selectedProduct;
 
   final List<CartItem> cartItems = [];
 
-  // NAVIGASI HALAMAN
-  void goToPage(String page) {
+  // LOGIN
+  void loginSuccess(String email, String password) {
     setState(() {
-      currentPage = page;
+      currentPage = 'beranda';
+      selectedNav = 0;
     });
   }
 
+  void registerMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Fitur pendaftaran belum tersedia.'),
+      ),
+    );
+  }
+
+  void openForgotPassword() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const lupa.LupaSandiPage(),
+      ),
+    );
+  }
+
+  void logout() {
+    setState(() {
+      currentPage = 'login';
+      selectedNav = 0;
+      selectedProduct = null;
+    });
+  }
+
+  // NAVIGASI BAWAH
   void navigateBottom(int index) {
     setState(() {
       selectedNav = index;
+      selectedProduct = null;
 
       if (index == 0) {
         currentPage = 'beranda';
@@ -69,95 +103,35 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  // LOGIN
-  void login(String email, String password) {
-    const emailBenar = 'nasgor@gmail.com';
-    const passwordBenar = '123456';
-
-    if (email.isEmpty) {
-      tampilkanPesan('Email harus diisi!');
-      return;
-    }
-
-    if (!email.toLowerCase().endsWith('@gmail.com')) {
-      tampilkanPesan('Email harus menggunakan @gmail.com!');
-      return;
-    }
-
-    if (password.isEmpty) {
-      tampilkanPesan('Password harus diisi!');
-      return;
-    }
-
-    if (email.toLowerCase() != emailBenar ||
-        password != passwordBenar) {
-      tampilkanPesan('Email atau password salah!');
-      return;
-    }
-
+  // BERANDA DAN CARI
+  void openSearch() {
     setState(() {
-      isLoggedIn = true;
-      currentPage = 'beranda';
+      currentPage = 'cari';
       selectedNav = 0;
     });
   }
 
-  void tampilkanPesan(String pesan) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(pesan),
-        backgroundColor: Colors.red,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  // NOTIFIKASI
+  void openNotification() {
+    setState(() {
+      notificationReturnPage = 'beranda';
+      currentPage = 'notifikasi';
+    });
   }
 
-  void register() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: appCream,
-          title: const Text('Daftar Akun'),
-          content: const Text(
-            'Halaman pendaftaran akun akan dibuat selanjutnya.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'OK',
-                style: TextStyle(color: appBrown),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+  void openNotificationFromAccount() {
+    setState(() {
+      notificationReturnPage = 'akun';
+      currentPage = 'notifikasi';
+    });
   }
 
-  void forgotPassword() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: appCream,
-          title: const Text('Lupa Sandi?'),
-          content: const Text(
-            'Silakan hubungi admin untuk membantu mengatur ulang sandi akun.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'OK',
-                style: TextStyle(color: appBrown),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+  void backFromNotification() {
+    setState(() {
+      currentPage = notificationReturnPage;
+      selectedNav =
+          notificationReturnPage == 'akun' ? 2 : 0;
+    });
   }
 
   // KERANJANG
@@ -167,20 +141,25 @@ class _MainNavigationState extends State<MainNavigation> {
         (item) => item.product.name == product.name,
       );
 
-      if (index != -1) {
+      if (index >= 0) {
         cartItems[index].quantity++;
       } else {
         cartItems.add(
-          CartItem(product: product, quantity: 1),
+          CartItem(
+            product: product,
+            quantity: 1,
+          ),
         );
       }
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${product.name} ditambahkan ke keranjang'),
-        duration: const Duration(seconds: 1),
+        content: Text(
+          '${product.name} ditambahkan ke keranjang',
+        ),
         backgroundColor: appBrown,
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -191,7 +170,7 @@ class _MainNavigationState extends State<MainNavigation> {
         (item) => item.product.name == product.name,
       );
 
-      if (index != -1) {
+      if (index >= 0) {
         if (cartItems[index].quantity > 1) {
           cartItems[index].quantity--;
         } else {
@@ -209,6 +188,22 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  // DETAIL MENU
+  void openDetail(MenuProduct product) {
+    setState(() {
+      selectedProduct = product;
+      currentPage = 'detail';
+    });
+  }
+
+  void backFromDetail() {
+    setState(() {
+      selectedProduct = null;
+      currentPage = 'cari';
+      selectedNav = 0;
+    });
+  }
+
   // CHECKOUT
   void openCheckout() {
     setState(() {
@@ -223,190 +218,50 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  // BAGIAN INI MEMBUKA HALAMAN METODE PEMBAYARAN
-  void continuePayment() {
-    if (cartItems.isEmpty) {
-      tampilkanPesan('Keranjang masih kosong!');
-      return;
-    }
-
-    final int totalHarga = cartItems.fold<int>(
-      0,
-      (sum, item) =>
-          sum + (item.product.price * item.quantity),
-    );
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => MetodePembayaranPage(
-          total: totalHarga,
-        ),
-      ),
-    );
-  }
-
-  // NOTIFIKASI
-  void notification() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: appCream,
-          title: const Text('Notifikasi'),
-          content: const Text('Belum ada notifikasi.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Tutup',
-                style: TextStyle(color: appBrown),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // HALAMAN AKUN
-  Widget accountPage() {
-    return Scaffold(
-      backgroundColor: appCream,
-      bottomNavigationBar: OrderBottomNavigation(
-        selectedIndex: selectedNav,
-        onTap: navigateBottom,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Akun',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: appBrown,
-                ),
-              ),
-              const SizedBox(height: 25),
-              Center(
-                child: Column(
-                  children: [
-                    const CircleAvatar(
-                      radius: 45,
-                      backgroundColor: appPeach,
-                      child: Icon(
-                        Icons.person,
-                        size: 50,
-                        color: appBrown,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Pengguna',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: appBrown,
-                      ),
-                    ),
-                    const Text(
-                      'Pelanggan Nasi Goreng Dua Putra',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: appBrown,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
-              accountMenu(Icons.person_outline, 'Profil Saya'),
-              accountMenu(Icons.history, 'Riwayat Pesanan'),
-              accountMenu(Icons.settings_outlined, 'Pengaturan'),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      isLoggedIn = false;
-                      currentPage = 'login';
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: appOrange,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: const Text('Keluar'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget accountMenu(IconData icon, String title) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5E5D1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: ListTile(
-        leading: Icon(icon, color: appBrown),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: appBrown,
-            fontSize: 13,
-          ),
-        ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: appBrown,
-        ),
-        onTap: () {},
-      ),
-    );
-  }
-
-  // TAMPILAN UTAMA
+  // TAMPILAN HALAMAN
   @override
   Widget build(BuildContext context) {
-    if (!isLoggedIn) {
+    // LOGIN
+    if (currentPage == 'login') {
       return LoginPage(
-        onLogin: login,
-        onRegister: register,
-        onForgotPassword: forgotPassword,
+        onLogin: loginSuccess,
+        onRegister: registerMessage,
+        onForgotPassword: openForgotPassword,
       );
     }
 
+    // BERANDA
     if (currentPage == 'beranda') {
       return BerandaPage(
         onAdd: addToCart,
-        onSearch: () {
-          goToPage('cari');
-        },
-        onNotification: notification,
+        onSearch: openSearch,
+        onNotification: openNotification,
         selectedNav: selectedNav,
-        onNavigate: navigateBottom,
+        onNavigate: navigateBottom, onOpenDetail: (MenuProduct value) {  },
       );
     }
 
+    // CARI
     if (currentPage == 'cari') {
       return CariPage(
         onAdd: addToCart,
+        onOpenDetail: openDetail,
         selectedNav: selectedNav,
         onNavigate: navigateBottom,
       );
     }
 
+    // DETAIL MENU
+    if (currentPage == 'detail' && selectedProduct != null) {
+      return detail.DetailMenuPage(
+        product: selectedProduct!,
+        onAdd: addToCart,
+        onBack: backFromDetail,
+        onNavigate: navigateBottom,
+      );
+    }
+
+    // KERANJANG
     if (currentPage == 'keranjang') {
       return KeranjangPage(
         items: cartItems,
@@ -419,28 +274,41 @@ class _MainNavigationState extends State<MainNavigation> {
       );
     }
 
+    // CHECKOUT
     if (currentPage == 'checkout') {
       return CheckoutPage(
         items: cartItems,
         onBack: backToCart,
-        onContinuePayment: continuePayment,
+        onContinuePayment: () {},
         selectedNav: selectedNav,
         onNavigate: navigateBottom,
       );
     }
 
+    // AKUN
     if (currentPage == 'akun') {
-      return accountPage();
+      return AkunPage(
+        selectedNav: selectedNav,
+        onNavigate: navigateBottom,
+        onLogout: logout,
+        onNotification: openNotificationFromAccount,
+      );
     }
 
-    return BerandaPage(
-      onAdd: addToCart,
-      onSearch: () {
-        goToPage('cari');
-      },
-      onNotification: notification,
-      selectedNav: selectedNav,
-      onNavigate: navigateBottom,
+    // NOTIFIKASI
+    if (currentPage == 'notifikasi') {
+      return NotifikasiPage(
+        selectedNav: selectedNav,
+        onNavigate: navigateBottom,
+        onBack: backFromNotification,
+      );
+    }
+
+    // HALAMAN CADANGAN
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
     );
   }
 }

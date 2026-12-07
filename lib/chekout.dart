@@ -61,7 +61,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => QrisPage(total: subtotal),
+          builder: (context) => QrisPage(
+  total: subtotal,
+  catatan: noteController.text.trim(),
+),
         ),
       );
     } else {
